@@ -5,13 +5,12 @@ plugins {
     id("co.uzzu.dotenv.gradle") version "1.1.0"
 }
 
-sourceCompatibility = 8
-targetCompatibility = 8
-
-
 group 'com.grab.grabpay.merchantintegration'
-archivesBaseName = "SDK"
 version '2.0.0'
+
+base {
+    archivesName = "SDK"
+}
 
 repositories {
     mavenCentral()
@@ -19,12 +18,12 @@ repositories {
 
 dependencies {
     // https://mvnrepository.com/artifact/commons-codec/commons-codec
-    implementation group: 'commons-codec', name: 'commons-codec', version: '1.5'
+    implementation group: 'commons-codec', name: 'commons-codec', version: '1.17.1'
 
     api 'org.json:json:20220320'
 
     // https://mvnrepository.com/artifact/org.apache.httpcomponents/httpcore
-    implementation group: 'org.apache.httpcomponents', name: 'httpcore', version: '4.3.3'
+    implementation group: 'org.apache.httpcomponents', name: 'httpcore', version: '4.4.16'
     implementation group: 'org.apache.httpcomponents.client5', name: 'httpclient5', version: '5.1'
 
     // https://mvnrepository.com/artifact/org.jetbrains/annotations
@@ -33,25 +32,28 @@ dependencies {
 
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-jdk14
     // for warning SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
-    implementation group: 'org.slf4j', name: 'slf4j-jdk14', version: '2.0.0-alpha1'
+    implementation group: 'org.slf4j', name: 'slf4j-jdk14', version: '2.0.16'
 
     // https://mvnrepository.com/artifact/org.apache.commons/commons-text
     implementation group: 'org.apache.commons', name: 'commons-text', version: '1.9'
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.13.3'
 
-    testImplementation('org.junit.jupiter:junit-jupiter:5.8.1')
+    testImplementation('org.junit.jupiter:junit-jupiter:5.11.4')
     // https://mvnrepository.com/artifact/org.mockito/mockito-core
-    testImplementation 'org.mockito:mockito-inline:4.0.0'
-    testImplementation 'org.mockito:mockito-junit-jupiter:4.0.0'
-    testImplementation 'org.mockito:mockito-core:4.0.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    // byte-buddy pinned so Mockito's inline mock maker supports the JDK 25 class file version
+    testImplementation 'net.bytebuddy:byte-buddy:1.17.6'
+    testImplementation 'net.bytebuddy:byte-buddy-agent:1.17.6'
     testImplementation 'org.hamcrest:hamcrest:2.2'
+    // JUnit 4 API kept only so the legacy @RunWith(MockitoJUnitRunner.class) annotations
+    // still compile; the tests themselves run on the JUnit 5 Jupiter engine
+    testCompileOnly 'junit:junit:4.13.2'
 
-    // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-    testImplementation "org.powermock:powermock-module-junit4:1.6.4"
-    // https://mvnrepository.com/artifact/org.powermock/powermock-api-mockito2
-    testImplementation group: 'org.powermock', name: 'powermock-api-mockito2', version: '2.0.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.11.4'
+    // required on the test runtime classpath since Gradle 9 no longer auto-provides it
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
 test {
@@ -66,6 +68,9 @@ test {
 }
 
 java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
     withJavadocJar()
     withSourcesJar()
 }
@@ -112,12 +117,12 @@ publishing {
 
                 dependencies {
                     // https://mvnrepository.com/artifact/commons-codec/commons-codec
-                    implementation group: 'commons-codec', name: 'commons-codec', version: '1.5'
+                    implementation group: 'commons-codec', name: 'commons-codec', version: '1.17.1'
 
                     api 'org.json:json:20220320'
 
                     // https://mvnrepository.com/artifact/org.apache.httpcomponents/httpcore
-                    implementation group: 'org.apache.httpcomponents', name: 'httpcore', version: '4.3.3'
+                    implementation group: 'org.apache.httpcomponents', name: 'httpcore', version: '4.4.16'
                     implementation group: 'org.apache.httpcomponents.client5', name: 'httpclient5', version: '5.1'
 
                     // https://mvnrepository.com/artifact/org.jetbrains/annotations
@@ -126,7 +131,7 @@ publishing {
 
                     // https://mvnrepository.com/artifact/org.slf4j/slf4j-jdk14
                     // for warning SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
-                    implementation group: 'org.slf4j', name: 'slf4j-jdk14', version: '2.0.0-alpha1'
+                    implementation group: 'org.slf4j', name: 'slf4j-jdk14', version: '2.0.16'
 
                     // https://mvnrepository.com/artifact/org.apache.commons/commons-text
                     implementation group: 'org.apache.commons', name: 'commons-text', version: '1.9'
@@ -172,5 +177,5 @@ javadoc {
 }
 
 wrapper {
-    gradleVersion = '7.4'
+    gradleVersion = '9.6.1'
 }
